@@ -13,3 +13,6 @@ Actions → **iOS IPA** → **Run workflow**. Optionally set a game: a zip name 
 or a direct zip URL. Download the `.ipa` from the run's **Artifacts** and install it with Sideloadly or AltStore.
 
 Without a bundled game, put the game files into **Files → On My iPhone → Woditor → game**.
+
+
+Personal iOS build fork: used only to build an IPA for a game I own.
