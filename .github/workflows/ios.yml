@@ -39,7 +39,7 @@ jobs:
             *) gh release download games -R "$GITHUB_REPOSITORY" -p "$GAME" -D dl && mv "dl/$GAME" dl/game.zip ;;
           esac
           ls -la dl
-          unzip -q dl/game.zip -d unz
+          python3 -c 'import zipfile; zipfile.ZipFile("dl/game.zip").extractall("unz")'
           DIR="$(find unz \( -name Data.wolf -o -name Game.ini -o -name Data -type d \) -print | awk '{ print length, $0 }' | sort -n | head -1 | cut -d' ' -f2- | xargs -I{} dirname "{}")"
           test -n "$DIR" || { echo "no Data.wolf / Data / Game.ini in the archive"; exit 1; }
           echo "game: $DIR"
@@ -97,7 +97,7 @@ jobs:
             http://*|https://*) curl -fL --retry 3 -o dl/game.zip "$GAME" ;;
             *) gh release download games -R "$GITHUB_REPOSITORY" -p "$GAME" -D dl && mv "dl/$GAME" dl/game.zip ;;
           esac
-          unzip -q dl/game.zip -d unz
+          python3 -c 'import zipfile; zipfile.ZipFile("dl/game.zip").extractall("unz")'
           DIR="$(find unz \( -name Data.wolf -o -name Game.ini -o -name Data -type d \) -print | awk '{ print length, $0 }' | sort -n | head -1 | cut -d' ' -f2- | xargs -I{} dirname "{}")"
           mkdir -p ios/game && cp -R "$DIR"/. ios/game/
           rm -rf dl unz
