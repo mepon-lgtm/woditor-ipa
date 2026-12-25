@@ -499,7 +499,38 @@ static CGPoint to_game(CGPoint p) {
 }
 
 static BOOL is_ru(void) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"ru"]; }
-static NSString* tr(NSString* ru, NSString* en) { return is_ru() ? ru : en; }
+static BOOL is_zh(void) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"zh"]; }
+static NSString* tr(NSString* ru, NSString* en) {
+  if (is_ru()) return ru;
+  if (is_zh()) {
+    static NSDictionary<NSString*, NSString*>* zh;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+      zh = @{
+        @"Starting…" : @"正在启动…",
+        @"Processing archive %@ (%d MB)…\nThe first start of a big game may take up to a minute" : @"正在处理压缩包 %@（%d MB）…\n大型游戏首次启动最多可能需要一分钟",
+        @"Starting the game…" : @"正在进入游戏…",
+        @"Reading %@" : @"正在读取 %@",
+        @"Unpacking %@" : @"正在解包 %@",
+        @"Checking game files…" : @"正在检查游戏文件…",
+        @"Right mouse button: on" : @"鼠标右键：开启",
+        @"Right mouse button: off" : @"鼠标右键：关闭",
+        @"Controller: %@" : @"手柄：%@",
+        @"Cancel" : @"取消",
+        @"OK" : @"确定",
+        @"Save data from another game (%@) moved aside: %@.anotherGame" : @"来自其他游戏的存档（%@）已移至一旁：%@.anotherGame",
+        @"Game closed" : @"游戏已关闭",
+        @"The game has exited. To play again, close the app (swipe it away) and open it again." : @"游戏已退出。如需再次游玩，请关闭本应用（上滑将它划掉）后重新打开。",
+        @"No game files" : @"未找到游戏文件",
+        @"Open Files → On My iPhone → Woditor → game and put the Browser Woditor game files there (Data.wolf or the Data folder, Game.ini, InitialDownloadList.ini, FontList.ini, fonts) — the whole game folder is fine. From a computer: Finder/iTunes, File Sharing. Then come back here." : @"请打开「文件」→「我的 iPhone」→「Woditor」→「game」，把 Browser Woditor 的游戏文件放进去（Data.wolf 或 Data 文件夹、Game.ini、InitialDownloadList.ini、FontList.ini、字体文件）——整个游戏文件夹一起放也可以。如果从电脑传输：使用 Finder/iTunes 的「文件共享」。放好后回到这里。",
+        @"Check again" : @"重新检查"
+      };
+    });
+    NSString* s = zh[en];
+    if (s) return s;
+  }
+  return en;
+}
 
 @implementation WGameVC {
   CADisplayLink* _link;
@@ -811,7 +842,7 @@ static NSString* tr(NSString* ru, NSString* en) { return is_ru() ? ru : en; }
   };
   [a addAction:[UIAlertAction actionWithTitle:tr(@"Отмена", @"Cancel") style:UIAlertActionStyleCancel
                                       handler:^(UIAlertAction* x) { finish(2); }]];
-  [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault
+  [a addAction:[UIAlertAction actionWithTitle:tr(@"OK", @"OK") style:UIAlertActionStyleDefault
                                       handler:^(UIAlertAction* x) { finish(1); }]];
   [self presentViewController:a animated:YES completion:nil];
 }
@@ -835,7 +866,7 @@ static NSString* tr(NSString* ru, NSString* en) { return is_ru() ? ru : en; }
     if (p.count > 2) msg = [msg stringByAppendingFormat:@"\n\n%@", [[p subarrayWithRange:NSMakeRange(2, p.count - 2)] componentsJoinedByString:@"|"]];
     UIAlertController* a = [UIAlertController alertControllerWithTitle:p[0] message:msg
                                                         preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* x) {
+    [a addAction:[UIAlertAction actionWithTitle:tr(@"OK", @"OK") style:UIAlertActionStyleDefault handler:^(UIAlertAction* x) {
       send_key(true, 13);
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ send_key(false, 13); });
     }]];

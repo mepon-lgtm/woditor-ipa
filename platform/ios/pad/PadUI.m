@@ -4,9 +4,10 @@
 #import <objc/runtime.h>
 
 static BOOL isRu(void) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"ru"]; }
+static BOOL isZh(void) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"zh"]; }
 
 NSString* PadStr(NSString* key) {
-  static NSDictionary *ru, *en;
+  static NSDictionary *ru, *en, *zh;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
     ru = @{
@@ -39,7 +40,16 @@ NSString* PadStr(NSString* key) {
       @"pad_preset_saved" : @"Сохранено: %@", @"pad_preset_imported" : @"Добавлен: %@", @"pad_preset_exported" : @"Сохранено: %@",
       @"pad_preset_bad_file" : @"Это не файл .torypriset", @"pad_preset_empty" : @"Сохранённых пресетов пока нет", @"pad_ok" : @"OK",
       @"pad_icon_added" : @"Значок добавлен", @"pad_icon_bad" : @"Не удалось прочитать картинку",
-      @"pad_icon_delete_confirm" : @"Удалить этот значок?"
+      @"pad_icon_delete_confirm" : @"Удалить этот значок?",
+      @"pad_stats_fps" : @"FPS",
+      @"pad_stats_render" : @"Render",
+      @"pad_stats_screen" : @"Screen",
+      @"pad_stats_ren" : @"Ren: ",
+      @"pad_stats_scr" : @"  Scr: ",
+      @"pad_stats_mem_zero" : @"mem: 0",
+      @"pad_stats_ren_scr_zero" : @"Ren: 0  Scr: 0",
+      @"pad_stats_mem_full" : @"mem: %llu MB\nfree: %llu\\%llu",
+      @"pad_stats_mem_short" : @"mem: %llu free: %llu"
     };
     en = @{
       @"cancel" : @"Cancel", @"Saves" : @"Saved!", @"delete" : @"Delete", @"Create_title" : @"New button settings",
@@ -69,10 +79,104 @@ NSString* PadStr(NSString* key) {
       @"pad_preset_overwrite" : @"Preset «%@» already exists. Replace?", @"pad_preset_saved" : @"Saved: %@",
       @"pad_preset_imported" : @"Added: %@", @"pad_preset_exported" : @"Saved: %@", @"pad_preset_bad_file" : @"Not a .torypriset file",
       @"pad_preset_empty" : @"No saved presets yet", @"pad_ok" : @"OK", @"pad_icon_added" : @"Icon added",
-      @"pad_icon_bad" : @"Cannot read the image", @"pad_icon_delete_confirm" : @"Delete this icon?"
+      @"pad_icon_bad" : @"Cannot read the image", @"pad_icon_delete_confirm" : @"Delete this icon?",
+      @"pad_stats_fps" : @"FPS",
+      @"pad_stats_render" : @"Render",
+      @"pad_stats_screen" : @"Screen",
+      @"pad_stats_ren" : @"Ren: ",
+      @"pad_stats_scr" : @"  Scr: ",
+      @"pad_stats_mem_zero" : @"mem: 0",
+      @"pad_stats_ren_scr_zero" : @"Ren: 0  Scr: 0",
+      @"pad_stats_mem_full" : @"mem: %llu MB\nfree: %llu\\%llu",
+      @"pad_stats_mem_short" : @"mem: %llu free: %llu"
+    };
+    zh = @{
+      @"cancel" : @"取消",
+      @"Saves" : @"已保存！",
+      @"delete" : @"删除",
+      @"Create_title" : @"新建按键设置",
+      @"Create_Form" : @"按键形状：",
+      @"Create" : @"创建",
+      @"pad_cat_button" : @"按键",
+      @"pad_cat_dpad" : @"方向键",
+      @"pad_crosshair_new_control" : @"新控制方式：",
+      @"pad_crosshair_color" : @"颜色（HEX）：",
+      @"pad_crosshair_size" : @"大小（6-24）",
+      @"pad_crosshair_thickness" : @"粗细（1-4）",
+      @"pad_crosshair_opacity" : @"不透明度（0.0-1.0）",
+      @"pad_crosshair_title" : @"准星",
+      @"pad_save" : @"保存",
+      @"pad_save_error" : @"保存设置失败",
+      @"pad_stats_waiting" : @"正在等待数据…",
+      @"pad_stats_hint" : @"双击切换为精简模式",
+      @"pad_style_title" : @"按键样式",
+      @"pad_style_dark" : @"深色",
+      @"pad_style_glass" : @"玻璃",
+      @"pad_style_light" : @"浅色玻璃",
+      @"pad_style_neon" : @"霓虹",
+      @"pad_style_neon_color" : @"霓虹颜色：",
+      @"pad_shape_circle" : @"圆形",
+      @"pad_shape_square" : @"方形",
+      @"pad_shape_rectangle" : @"长方形",
+      @"pad_shape_pill" : @"胶囊形",
+      @"pad_shape_hexagon" : @"六边形",
+      @"pad_shape_keycap" : @"键帽",
+      @"pad_shape_shoulder_l" : @"左肩键",
+      @"pad_shape_shoulder_r" : @"右肩键",
+      @"pad_dpad_cross" : @"十字",
+      @"pad_dpad_petals" : @"花瓣",
+      @"pad_dpad_disc" : @"圆盘",
+      @"pad_dpad_four" : @"四键",
+      @"pad_dpad_eight" : @"八方向",
+      @"pad_dpad_stick" : @"摇杆",
+      @"pad_dpad_float" : @"浮动摇杆",
+      @"pad_key" : @"按键：",
+      @"pad_icon" : @"图标：",
+      @"pad_toggle" : @"锁定按下（开关）",
+      @"pad_toggle_hint" : @"点一下保持按下，再点一下松开",
+      @"pad_dpad_hint" : @"发送方向键 ↑ ↓ ← →",
+      @"pad_dpad_kind" : @"类型：",
+      @"pad_edit_hint" : @"编辑模式\n\n• 拖动按键可调整位置\n• 长按按键可打开设置或删除\n• 绿色按钮：添加按键、样式、预设、保存并退出",
+      @"pad_editor_title" : @"按键编辑器",
+      @"pad_editor_subtitle" : @"拖动按键调整位置，长按可打开按键设置",
+      @"pad_editor_add" : @"添加按键",
+      @"pad_editor_style" : @"样式",
+      @"pad_editor_presets" : @"预设",
+      @"pad_editor_done" : @"保存并退出",
+      @"pad_presets_title" : @"预设",
+      @"pad_presets_subtitle" : @"布局、图标和样式，可保存为 .torypriset 文件分享",
+      @"pad_preset_save_current" : @"保存当前",
+      @"pad_preset_import" : @"导入文件",
+      @"pad_preset_standard" : @"标准",
+      @"pad_preset_standard_meta" : @"游戏自带",
+      @"pad_preset_meta" : @"%d 个按键",
+      @"pad_preset_apply" : @"应用",
+      @"pad_preset_name_title" : @"预设名称",
+      @"pad_preset_name_hint" : @"仅限英文字母、数字、- 和 _",
+      @"pad_preset_apply_confirm" : @"将当前布局替换为「%@」？",
+      @"pad_preset_delete_confirm" : @"删除预设「%@」？",
+      @"pad_preset_overwrite" : @"预设「%@」已存在，是否覆盖？",
+      @"pad_preset_saved" : @"已保存：%@",
+      @"pad_preset_imported" : @"已添加：%@",
+      @"pad_preset_exported" : @"已保存：%@",
+      @"pad_preset_bad_file" : @"这不是有效的 .torypriset 文件",
+      @"pad_preset_empty" : @"暂无已保存的预设",
+      @"pad_ok" : @"确定",
+      @"pad_icon_added" : @"图标已添加",
+      @"pad_icon_bad" : @"无法读取图片",
+      @"pad_icon_delete_confirm" : @"要删除这个图标吗？",
+      @"pad_stats_fps" : @"帧率",
+      @"pad_stats_render" : @"渲染",
+      @"pad_stats_screen" : @"屏幕",
+      @"pad_stats_ren" : @"渲染: ",
+      @"pad_stats_scr" : @"  屏幕: ",
+      @"pad_stats_mem_zero" : @"内存: 0",
+      @"pad_stats_ren_scr_zero" : @"渲染: 0  屏幕: 0",
+      @"pad_stats_mem_full" : @"内存: %llu MB\n空闲: %llu / %llu",
+      @"pad_stats_mem_short" : @"内存: %llu  空闲: %llu"
     };
   });
-  NSString* s = (isRu() ? ru : en)[key];
+  NSString* s = (isRu() ? ru : (isZh() ? zh : en))[key];
   return s ?: (en[key] ?: key);
 }
 
