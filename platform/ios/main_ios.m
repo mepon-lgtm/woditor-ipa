@@ -942,6 +942,7 @@ static void setup_paths(void) {
   snprintf(g_project, sizeof g_project, "%s", pid.UTF8String);
 
   FILE* lf = fopen([docs stringByAppendingPathComponent:@"woditor.log"].fileSystemRepresentation, "w");
+  if (lf) setvbuf(lf, NULL, _IONBF, 0);
   host_log_file = lf;
   host_log("iOS %s, %s", UIDevice.currentDevice.systemVersion.UTF8String, UIDevice.currentDevice.model.UTF8String);
   host_log("saves: %s", g_save);
