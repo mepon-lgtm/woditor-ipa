@@ -151,14 +151,14 @@ static UILabel* circleValue(uint32_t stroke) {
     _title.adjustsFontSizeToFitWidth = YES;
     _title.minimumScaleFactor = 0.6;
     _graph = [PadFpsGraph new];
-    _mem = PadLabel(@"mem: 0", 11, 0xFFD3D3D3, NO);
+    _mem = PadLabel(PadStr(@"pad_stats_mem_zero"), 11, 0xFFD3D3D3, NO);
     UILabel* hint = PadLabel(PadStr(@"pad_stats_hint"), 11, 0xFF888888, NO);
     UIView* graphCol = PadVStack(@[ PadFixed(_graph, 150, 100), _mem, hint ], 3);
     PadFixed(graphCol, 150, 0);
     _ren = circleValue(0xFF00FF00);
     _scr = circleValue(0xFFFF0000);
-    UIStackView* info = (UIStackView*)PadVStack(@[ PadLabel(@"FPS", 14, 0xFFFFFFFF, YES), PadLabel(@"Render", 12, 0xFF00FF00, NO), _ren,
-                                                  PadLabel(@"Screen", 12, 0xFFFF0000, NO), _scr ], 3);
+    UIStackView* info = (UIStackView*)PadVStack(@[ PadLabel(PadStr(@"pad_stats_fps"), 14, 0xFFFFFFFF, YES), PadLabel(PadStr(@"pad_stats_render"), 12, 0xFF00FF00, NO), _ren,
+                                                  PadLabel(PadStr(@"pad_stats_screen"), 12, 0xFFFF0000, NO), _scr ], 3);
     info.alignment = UIStackViewAlignmentCenter;
     info.layoutMargins = UIEdgeInsetsMake(4, 6, 6, 6);
     info.layoutMarginsRelativeArrangement = YES;
@@ -170,8 +170,8 @@ static UILabel* circleValue(uint32_t stroke) {
     UIStackView* row = (UIStackView*)PadHStack(@[ graphCol, info ], 6);
     row.alignment = UIStackViewAlignmentTop;
     _full = PadVStack(@[ PadFixed(_title, 215, 24), row ], 5);
-    _mini = PadLabel(@"Ren: 0  Scr: 0", 13, 0xFFFFFFFF, NO);
-    _miniMem = PadLabel(@"mem: 0", 12, 0xFFD3D3D3, NO);
+    _mini = PadLabel(PadStr(@"pad_stats_ren_scr_zero"), 13, 0xFFFFFFFF, NO);
+    _miniMem = PadLabel(PadStr(@"pad_stats_mem_zero"), 12, 0xFFD3D3D3, NO);
     _compact = PadVStack(@[ _mini, _miniMem ], 2);
     UIStackView* all = (UIStackView*)PadVStack(@[ _full, _compact ], 0);
     all.translatesAutoresizingMaskIntoConstraints = NO;
@@ -235,9 +235,9 @@ static UILabel* circleValue(uint32_t stroke) {
   _ren.text = @(r).stringValue;
   _scr.text = @(s).stringValue;
   NSMutableAttributedString* m = [NSMutableAttributedString new];
-  [m appendAttributedString:[[NSAttributedString alloc] initWithString:@"Ren: " attributes:@{NSForegroundColorAttributeName : UIColor.whiteColor}]];
+  [m appendAttributedString:[[NSAttributedString alloc] initWithString:PadStr(@"pad_stats_ren") attributes:@{NSForegroundColorAttributeName : UIColor.whiteColor}]];
   [m appendAttributedString:[[NSAttributedString alloc] initWithString:@(r).stringValue attributes:@{NSForegroundColorAttributeName : UIColor.greenColor}]];
-  [m appendAttributedString:[[NSAttributedString alloc] initWithString:@"  Scr: " attributes:@{NSForegroundColorAttributeName : UIColor.whiteColor}]];
+  [m appendAttributedString:[[NSAttributedString alloc] initWithString:PadStr(@"pad_stats_scr") attributes:@{NSForegroundColorAttributeName : UIColor.whiteColor}]];
   [m appendAttributedString:[[NSAttributedString alloc] initWithString:@(s).stringValue attributes:@{NSForegroundColorAttributeName : UIColor.redColor}]];
   _mini.attributedText = m;
   [_graph add:r screen:s];
@@ -254,8 +254,8 @@ static UILabel* circleValue(uint32_t stroke) {
   unsigned long long avail = 0;
   if (@available(iOS 13.0, *)) avail = os_proc_available_memory() >> 20;
   unsigned long long total = NSProcessInfo.processInfo.physicalMemory >> 20;
-  _mem.text = [NSString stringWithFormat:@"mem: %llu MB\nfree: %llu\\%llu", used, avail, total];
-  _miniMem.text = [NSString stringWithFormat:@"mem: %llu free: %llu", used, avail];
+  _mem.text = [NSString stringWithFormat:PadStr(@"pad_stats_mem_full"), used, avail, total];
+  _miniMem.text = [NSString stringWithFormat:PadStr(@"pad_stats_mem_short"), used, avail];
   uint32_t col = avail > 0 && avail < 200 ? 0xFFFF0000 : 0xFFD3D3D3;
   _mem.textColor = _miniMem.textColor = PadColor(col);
 }
