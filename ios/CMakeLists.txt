@@ -24,25 +24,35 @@ if(NOT EXISTS "${PRE}/libwoditor_engine.a")
   message(FATAL_ERROR "Missing ${PRE}/libwoditor_engine.a")
 endif()
 
-file(GLOB HOST_SRC ${TOP}/host/*.c)
-set(RUNTIME_SRC ${TOP}/runtime/wasm-rt-impl.c ${TOP}/runtime/wasm-rt-mem-impl.c ${TOP}/runtime/wasm-rt-exceptions-impl.c)
-set(GLUE_SRC ${PRE}/gen_invoke.c ${PRE}/gen_imports_weak.c ${PRE}/gen_asm_consts.c)
-file(GLOB PLATFORM_SRC ${TOP}/platform/ios/*.m ${TOP}/platform/ios/pad/*.m)
-
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in ${CMAKE_CURRENT_BINARY_DIR}/Info.plist @ONLY)
 
-add_executable(Woditor MACOSX_BUNDLE ${HOST_SRC} ${RUNTIME_SRC} ${GLUE_SRC} ${PLATFORM_SRC})
-target_compile_definitions(Woditor PRIVATE WASM_RT_USE_MMAP=1 WASM_RT_MEMCHECK_BOUNDS_CHECK=1 WODITOR_MMAP_LIMITED=1
-  WASM_RT_SKIP_SIGNAL_RECOVERY=1 WASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 WODITOR_FAST_MEM=1
-  GLES_SILENCE_DEPRECATION=1)
-target_include_directories(Woditor PRIVATE ${TOP}/runtime ${PRE} ${TOP}/host ${TOP}/platform/ios)
-set_source_files_properties(${RUNTIME_SRC} ${GLUE_SRC} PROPERTIES COMPILE_OPTIONS "-O2;-w")
-set_source_files_properties(${HOST_SRC} PROPERTIES COMPILE_OPTIONS "-O2;-Wall;-Wno-unused-parameter;-Wno-unused-function")
-set_source_files_properties(${PLATFORM_SRC} PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-O2")
-target_link_libraries(Woditor PRIVATE ${PRE}/libwoditor_engine.a z
-  "-framework UIKit" "-framework Foundation" "-framework QuartzCore" "-framework CoreGraphics"
-  "-framework OpenGLES" "-framework AudioToolbox" "-framework AVFoundation" "-framework GameController"
-  "-framework PhotosUI" "-framework UniformTypeIdentifiers")
+# Optional WebKit fallback shell. It serves the bundled Browser Woditor export on
+# a loopback-only HTTP server and renders it in WKWebView. This bypasses the
+# prebuilt native wasm2c engine when that engine rejects plaintext game maps.
+if(EXISTS "${TOP}/platform/webview/main_webview.m")
+  message(STATUS "Woditor wrapper: WKWebView local web runtime")
+  set(WEBVIEW_SRC ${TOP}/platform/webview/main_webview.m)
+  add_executable(Woditor MACOSX_BUNDLE ${WEBVIEW_SRC})
+  set_source_files_properties(${WEBVIEW_SRC} PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-O2;-Wall;-Wno-deprecated-declarations")
+  target_link_libraries(Woditor PRIVATE "-framework UIKit" "-framework Foundation" "-framework WebKit" "-framework QuartzCore" "-framework CoreGraphics")
+else()
+  file(GLOB HOST_SRC ${TOP}/host/*.c)
+  set(RUNTIME_SRC ${TOP}/runtime/wasm-rt-impl.c ${TOP}/runtime/wasm-rt-mem-impl.c ${TOP}/runtime/wasm-rt-exceptions-impl.c)
+  set(GLUE_SRC ${PRE}/gen_invoke.c ${PRE}/gen_imports_weak.c ${PRE}/gen_asm_consts.c)
+  file(GLOB PLATFORM_SRC ${TOP}/platform/ios/*.m ${TOP}/platform/ios/pad/*.m)
+  add_executable(Woditor MACOSX_BUNDLE ${HOST_SRC} ${RUNTIME_SRC} ${GLUE_SRC} ${PLATFORM_SRC})
+  target_compile_definitions(Woditor PRIVATE WASM_RT_USE_MMAP=1 WASM_RT_MEMCHECK_BOUNDS_CHECK=1 WODITOR_MMAP_LIMITED=1
+    WASM_RT_SKIP_SIGNAL_RECOVERY=1 WASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 WODITOR_FAST_MEM=1
+    GLES_SILENCE_DEPRECATION=1)
+  target_include_directories(Woditor PRIVATE ${TOP}/runtime ${PRE} ${TOP}/host ${TOP}/platform/ios)
+  set_source_files_properties(${RUNTIME_SRC} ${GLUE_SRC} PROPERTIES COMPILE_OPTIONS "-O2;-w")
+  set_source_files_properties(${HOST_SRC} PROPERTIES COMPILE_OPTIONS "-O2;-Wall;-Wno-unused-parameter;-Wno-unused-function")
+  set_source_files_properties(${PLATFORM_SRC} PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-O2")
+  target_link_libraries(Woditor PRIVATE ${PRE}/libwoditor_engine.a z
+    "-framework UIKit" "-framework Foundation" "-framework QuartzCore" "-framework CoreGraphics"
+    "-framework OpenGLES" "-framework AudioToolbox" "-framework AVFoundation" "-framework GameController"
+    "-framework PhotosUI" "-framework UniformTypeIdentifiers")
+endif()
 
 set_target_properties(Woditor PROPERTIES
   OUTPUT_NAME "Woditor"
